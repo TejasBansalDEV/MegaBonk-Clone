@@ -33,7 +33,14 @@ In the adventure your sword swings by itself. P or Esc pauses, M mutes, and hold
 
 ## Online duels
 
-One cat picks "Invite a friend" and sends the invite through any chat. The other pastes it, sends the reply back, and the duel starts. The two browsers then talk directly to each other over WebRTC; public STUN servers from Google and Cloudflare are only used to find a route. Some strict networks block direct connections, and there is no relay server to fall back on.
+Click Cat Duel, Online friend, then "Get a code". Your friend picks "I have a code" and types the 6 numbers, and the duel starts. If the game is on a web page, "Copy link" gives a link that fills the code in. A code works for one duel, while its window is open.
+
+Three outside services help the two browsers find each other. None of them needs an account:
+
+- The public [PeerJS](https://peerjs.com) server matches the code and passes one message each way. Like any connection service, it sees both players' internet addresses.
+- Public STUN servers from Google and Cloudflare find a route.
+
+After that the browsers talk directly to each other. Some strict networks block direct connections, and there is no relay server to fall back on. If the PeerJS server is down, "Use long codes instead" does the same job by copy and paste.
 
 ## Build
 

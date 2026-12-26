@@ -29,7 +29,7 @@ private:
     int players = 1, editing = 0; bool vsCpu = false; float catSpin = 0; int buzz = 0;
     float bannerT = 9; std::string banner, bannerSub; float cardsT = 0; int xpRun = 0; float xpRunT = 0; float restartHold = 0; int tut = 0; float tutT = 0, tutDone = 0, slidTime = 0, movedTime = 0; bool newBest = false; std::string toast; float toastT = 9, netQuiet = 0; float endT = 0;
     int level = 0, fw = 0, fh = 0, slowFrames = 0, okFrames = 0; float avgMs = 16, musicMix[3] = {}, sndT[S_TOTAL] = {}, duck = 0;
-    int net = 0; std::vector<Event> netEvents; float netT = 0; Vec3 netErr[2]; Input remote; bool netReady = false; Avatar remoteLook; float remotePress = 0;
+    int net = 0; std::vector<Event> netEvents; float netT = 0, netWait = 0; Vec3 netErr[2]; Input remote; bool netReady = false; Avatar remoteLook; float remotePress = 0;
     long stickFinger = -1; Vec2 stick, stickAt; Input touchIn;
 
     void load(); void go(Screen s); void startGame(Mode m, int n, bool cpu); void quitToTitle(); void restart(); void makeIcons(); void faces();
