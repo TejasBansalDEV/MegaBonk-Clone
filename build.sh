@@ -15,5 +15,5 @@ for f in src/*/*.cpp; do
   if [ ! -e "$o" ] || [ -n "$(find src third_party -newer "$o" \( -name '*.hpp' -o -name '*.h' \) -print -quit)" ] || [ "$f" -nt "$o" ]; then em++ $common $flags -c "$f" -o "$o" & pids+=($!); fi
 done
 for p in ${pids[@]+"${pids[@]}"}; do wait "$p"; done
-em++ "${objs[@]}" $link -o "$out/index.html" --shell-file web/shell.html -sSINGLE_FILE=1 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sSTACK_SIZE=1MB -sENVIRONMENT=web -sFILESYSTEM=0 -sMALLOC=emmalloc
+em++ "${objs[@]}" $link -o "$out/index.html" --shell-file web/shell.html -sSINGLE_FILE=1 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sSTACK_SIZE=1MB -sENVIRONMENT=web -sFILESYSTEM=0 -sMINIFY_HTML=0 -sMALLOC=emmalloc
 echo "built $out/index.html ($(du -h "$out/index.html" | cut -f1))"
