@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meowbonk</title>
+<meta name="claude:search" content="Meowbonk is a cozy 3D browser game written in C++. A cat with a very big sword bonks vacuum cleaners, cucumbers, pugs and other things cats are scared of, collects power-ups and faces Lord Vacuum, a robot vacuum driven by a pug king. It has a solo adventure, two-player co-op, cat duels on one keyboard or online, and an avatar changer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #6fb8ee; overscroll-behavior: none; }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80vw; font: 600 18px/1.4 system-ui, sans-serif; color: #2b2140; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Meowbonk game"></canvas>
+<div id="note" role="status">Waking up the cat...</div>
+<script>
+var Module = { canvas: document.getElementById('canvas'), onRuntimeInitialized: function () { document.getElementById('note').style.display = 'none'; }, onAbort: function () { var n = document.getElementById('note'); n.style.display = 'block'; n.textContent = 'Something tripped over the cable. Please reload the page.'; } };
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>
