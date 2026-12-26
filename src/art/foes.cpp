@@ -140,7 +140,7 @@ void FoeArt::draw(Renderer& r, const Enemy& e, float time) const {
 }
 
 void FoeArt::drawBoss(Renderer& r, const Enemy& e, float time, Ribbon cape[3], float dt, bool defeated) const {
-    float F = e.flash * .5f, sp = lengthXZ(e.vel); bool wind = e.state == EState::WINDUP, atk = e.state == EState::ATTACK, down = e.state == EState::DEAD; Color c{1, 1, 1, 1}; if (e.rage && !down) c = {1.12f, .94f, 1.02f, 1}; float G = down ? 0 : (wind ? .5f + .5f * std::sin(time * 26) : e.rage ? .35f + .2f * std::sin(time * 9) : .1f);
+    float F = e.flash * .2f, sp = lengthXZ(e.vel); bool wind = e.state == EState::WINDUP, atk = e.state == EState::ATTACK, down = e.state == EState::DEAD; Color c{1, 1, 1, 1}; if (e.rage && !down) c = {1.12f, .94f, 1.02f, 1}; float G = down ? 0 : (wind ? .5f + .5f * std::sin(time * 26) : e.rage ? .35f + .2f * std::sin(time * 9) : .1f);
     float fall = down ? sat((e.t - .3f) / .9f) : 0, shake = wind || (atk && e.move == BossMove::SUCK) ? std::sin(time * 60) * .05f : down && e.t < 1.2f ? std::sin(time * 70) * .09f : 0, hop = 0, pitch = 0, roll = std::sin(e.phase * 5) * .018f * sat(sp / 4), sq = 1;
     if (wind && e.move == BossMove::CHARGE) pitch = -.10f * sat(e.t * 2); if (atk && e.move == BossMove::CHARGE) pitch = .07f; if (wind && e.move == BossMove::BOMBS) sq = 1 - .10f * sat(e.t * 2); if (atk && e.move == BossMove::BOMBS) sq = 1 + .05f * std::sin(e.t * 36);
     if (e.move == BossMove::STOMP && (atk || wind)) { float k = atk ? fract((e.t - .25f) / .75f + 1) : 0; if (atk && e.t < .25f) hop = e.t / .25f * .9f; else if (atk && e.t < 3 * .75f + .25f) hop = k > .55f ? bump((k - .55f) / .9f) * 1.2f : 0; else if (wind) sq = 1 - .12f * sat(e.t * 2); if (atk && k < .12f && e.t > .25f) sq = .84f; }

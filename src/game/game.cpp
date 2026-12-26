@@ -59,7 +59,7 @@ void Game::skipToWave(int w) { enemies.clear(); beginWave(w); }
 void Game::continueEndless() { endless = true; beginWave(6); }
 
 Enemy& Game::spawn(Kind k, Vec3 pos, bool elite) {
-    struct S { float hp, r, scale; bool fly; }; static const S T[] = {{17, .72f, 1, false}, {13, .5f, 1, false}, {44, .62f, 1, false}, {30, .6f, 1, false}, {24, .6f, 1, true}, {7, .7f, 1, true}, {430, 1.15f, 1, false}, {4300, 3.1f, 1, false}};
+    struct S { float hp, r, scale; bool fly; }; static const S T[] = {{17, .72f, 1, false}, {13, .5f, 1, false}, {44, .62f, 1, false}, {30, .6f, 1, false}, {24, .6f, 1, true}, {7, .7f, 1, true}, {430, 1.15f, 1, false}, {7600, 3.1f, 1, false}};
     const S& s = T[(int)k]; Enemy e; e.kind = k; e.id = nextId++; e.elite = elite; e.flying = s.fly; e.radius = s.r; e.scale = s.scale * (elite && k != Kind::BOSS && k != Kind::UPRIGHT ? 1.45f : 1); e.radius *= e.scale;
     float grow = 1 + .30f * (wave - 1) + (wave > 5 ? .28f * (wave - 5) : 0); if (k == Kind::BOSS) grow = 1; if (k == Kind::UPRIGHT) grow = 1 + .25f * (wave - 2);
     float co = count > 1 ? 1.5f : 1, df = diff == Difficulty::COZY ? .8f : diff == Difficulty::SPICY ? 1.25f : 1; e.hp = e.maxHp = s.hp * grow * co * df * (elite && k != Kind::UPRIGHT && k != Kind::BOSS ? 4 : 1);
@@ -76,10 +76,10 @@ void Game::director(float dt) {
     if (phase == Phase::FIGHT) waveT += dt;
     int alive = 0; for (auto& e : enemies) alive += e.state != EState::DEAD && e.kind != Kind::BOSS;
     float prog = sat(waveT / waveLen); int w = std::min(wave, 6);
-    float cap = phase == Phase::BOSS ? 9 : (15 + w * 9) * lerp(.55f, 1.25f, prog) * (count > 1 ? 1.35f : 1) * (diff == Difficulty::SPICY ? 1.25f : 1) + (wave > 5 ? (wave - 5) * 6 : 0);
+    float cap = phase == Phase::BOSS ? 11 : (19 + w * 11) * lerp(.55f, 1.25f, prog) * (count > 1 ? 1.35f : 1) * (diff == Difficulty::SPICY ? 1.2f : diff == Difficulty::NORMAL ? 1.12f : 1) + (wave > 5 ? (wave - 5) * 6 : 0);
     spawnT -= dt; bool closing = phase == Phase::FIGHT && waveT > waveLen - 3;
     if (spawnT <= 0 && alive < cap && !closing) {
-        spawnT = phase == Phase::BOSS ? 4.2f : lerp(2.1f, 1.05f, prog) * (w >= 3 ? .85f : 1);
+        spawnT = phase == Phase::BOSS ? 4.2f : lerp(1.75f, .85f, prog) * (w >= 3 ? .85f : 1);
         Kind k = Kind::DUSTBOT; float r = rng.f();
         if (phase == Phase::BOSS) k = r < .6f ? Kind::DUSTBOT : r < .8f ? Kind::CUCUMBER : Kind::BALLOON;
         else if (w == 1) k = r < .74f || waveT < 12 ? Kind::DUSTBOT : Kind::CUCUMBER;
@@ -117,6 +117,10 @@ void Game::update(float dt, const Input in0[2]) {
         Vec3 d = flat(players[1].pos - players[0].pos); float l = length(d), M = 24; if (l > M && mode == Mode::ADVENTURE) { d = d / l * ((l - M) * .5f); for (int i = 0; i < 2; i++) { players[i].pos += i ? -d : d; } }
         d = flat(players[1].pos - players[0].pos); l = length(d); if (l < .8f && l > 1e-3f && std::fabs(players[0].pos.y - players[1].pos.y) < 1.4f) { d = d / l * ((.8f - l) * .5f); players[0].pos -= d; players[1].pos += d; }
     }
+    for (auto& e : enemies) if (e.kind == Kind::BOSS || e.kind == Kind::UPRIGHT) for (int i = 0; i < count; i++) { // big vacuums are solid
+        Player& p = players[i]; bool wreck = phase == Phase::WON && e.kind == Kind::BOSS; Vec3 d = flat(p.pos - e.pos); float l = length(d), R = e.radius + (wreck ? 2.4f : .2f); if (p.out || l > R || p.pos.y - e.pos.y > 2.6f || (e.kind == Kind::UPRIGHT && e.state == EState::DEAD)) continue;
+        d = l > .05f ? d / l : dirFromYaw(e.yaw); p.pos += d * std::min(R - l, 11 * dt); world.collide(p.pos, .42f); if (p.grounded) p.pos.y = world.ground(p.pos + Vec3{0, .6f, 0});
+    }
     updateEnemies(dt); updateShots(dt); updateBlasts(dt); updatePickups(dt);
     if (chainT > 0 && (chainT -= dt) <= 0) chain = 0;
     if (mode == Mode::ADVENTURE && phase != Phase::WON && phase != Phase::LOST) {
@@ -125,7 +129,7 @@ void Game::update(float dt, const Input in0[2]) {
     }
 }
 
-void Game::gainXp(float v) { xp += v; while (xp >= xpNeed) { xp -= xpNeed; pendingLevels++; int L = level + pendingLevels; xpNeed = 5 + L * 5.2f + L * L * .55f; } }
+void Game::gainXp(float v) { xp += v; while (xp >= xpNeed) { xp -= xpNeed; pendingLevels++; int L = level + pendingLevels; xpNeed = 5 + L * 5.6f + L * L * .66f; } }
 
 void Game::dealCards(bool chest) {
     chestCards = chest; cards.clear(); Player& p = players[choosing]; std::vector<Card> pool; int nw = 0, np = 0; for (int i = 0; i < W_COUNT; i++) nw += p.weapon[i] > 0; for (int i = 0; i < P_COUNT; i++) np += p.passive[i] > 0;
@@ -197,7 +201,7 @@ void Game::movePlayer(int i, const Input& in, float dt) {
 
 void Game::hurtPlayer(int i, float dmg, Vec3 push) {
     Player& p = players[i]; if (p.invuln > 0 || p.ko || p.out || p.specialT > 0 || phase == Phase::WON || phase == Phase::BREAK) return;
-    if (mode == Mode::ADVENTURE) dmg *= (diff == Difficulty::COZY ? .6f : diff == Difficulty::SPICY ? 1.5f : 1) * (1 - .09f * p.passive[P_FLUFF]);
+    if (mode == Mode::ADVENTURE) dmg *= (diff == Difficulty::COZY ? .6f : diff == Difficulty::SPICY ? 1.45f : 1.15f) * (1 - .09f * p.passive[P_FLUFF]);
     if (p.shield > 0) { p.shield = 0; p.invuln = .8f; p.vel += push * .4f; say(Ev::BLOCK, p.pos, 0, i); return; }
     p.hp -= dmg; p.hurtT = 0; p.invuln = mode == Mode::DUEL ? .32f : .65f; p.vel.x += push.x; p.vel.z += push.z; if (push.y > 0) { p.vel.y = push.y; p.grounded = false; } p.sliding = false; say(Ev::HURT, p.pos, dmg, i);
     if (p.hp <= 0) knockOut(i);

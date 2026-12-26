@@ -119,13 +119,13 @@ float box(vec2 p, vec2 b, float r){ vec2 q = abs(p)-b+r; return length(max(q,0.)
 vec4 over(vec4 a, vec4 b){ return a + b*(1.-a.a); }
 void main(){
   int m = int(vM+.5);
-  if (m == 0) { float d = box(vU,vK.xy,vK.z), w = fwidth(d)*.75; vec4 f = vec4(vC.rgb,1.)*vC.a, e = vec4(vD.rgb,1.)*vD.a;
+  if (m == 0) { float d = box(vU,vK.xy,vK.z), w = length(dFdx(vU))*.75; vec4 f = vec4(vC.rgb,1.)*vC.a, e = vec4(vD.rgb,1.)*vD.a;
     vec4 c = vK.w > 0. ? mix(f, e, smoothstep(-w,w,d+vK.w)) : f; o = c*(1.-smoothstep(-w,w,d)); }
   else if (m == 1) { float s = texture(uFont,vU).r, w = max(fwidth(s)*.8,.004); float f = smoothstep(.5-w,.5+w,s); vec4 c = vec4(vC.rgb,1.)*vC.a*f;
     if (vK.x > 0.) { float t = .5-vK.x; float e = smoothstep(t-w-vK.y,t+w+vK.y,s); c = over(c, vec4(vD.rgb,1.)*vD.a*e); } o = c; }
   else if (m == 2) { vec4 t = texture(uIcons,vU); o = t*vec4(vC.rgb*vC.a,vC.a); }
   else if (m == 3) { float d = box(vU,vK.xy,vK.z); float a = 1.-smoothstep(-vK.w,vK.w,d); o = vec4(vC.rgb,1.)*vC.a*a*a; }
-  else if (m == 4) { float r = length(vU), w = fwidth(r)*.75; float a = smoothstep(vK.x-vK.y-w,vK.x-vK.y+w,r)*(1.-smoothstep(vK.x-w,vK.x+w,r));
+  else if (m == 4) { float r = length(vU), w = length(dFdx(vU))*.75; float a = smoothstep(vK.x-vK.y-w,vK.x-vK.y+w,r)*(1.-smoothstep(vK.x-w,vK.x+w,r));
     float t = fract((atan(vU.x,-vU.y))/6.2831853 - vK.z); o = vec4(vC.rgb,1.)*vC.a*a*step(t,vK.w); }
   else o = vec4(vC.rgb,1.)*vC.a;
 })";

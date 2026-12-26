@@ -16,7 +16,6 @@ void Game::hurtEnemy(Enemy& e, float dmg, Vec3 push, int by, bool canCrit) {
     else { int n = e.elite ? 0 : e.kind == Kind::PUG || e.kind == Kind::WIZARD ? 2 : 1; for (int i = 0; i < n; i++) drop(Item::XP, e.pos); if (e.elite) { drop(Item::XP_BIG, e.pos); drop(Item::XP_BIG, e.pos); } if (rng.chance(.012f)) drop(Item::MILK, e.pos); else if (rng.chance(.012f)) { static const Item I[] = {Item::FRENZY, Item::GIANT, Item::MAGNET, Item::SHIELD, Item::NAP}; drop(I[rng.i(5)], e.pos); } }
 }
 
-static bool inLane(Vec3 p, Vec3 a, float yaw, float len, float half) { Vec3 d = p - a; float s = std::sin(yaw), c = std::cos(yaw), u = d.x * s + d.z * c, w = d.x * c - d.z * s; return u > -half && u < len && std::fabs(w) < half; }
 
 void Game::updateEnemies(float dt) {
     for (size_t a = 0; a < enemies.size(); a++) for (size_t b = a + 1; b < enemies.size(); b++) { // gentle crowding
